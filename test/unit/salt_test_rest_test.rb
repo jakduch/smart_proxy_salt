@@ -12,6 +12,10 @@ require 'smart_proxy_salt/salt_api'
 class SaltRestTest < Test::Unit::TestCase
   include Rack::Test::Methods
 
+  def default_host
+    'localhost'
+  end
+
   def app
     Proxy::Salt::Api.new
   end

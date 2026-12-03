@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
 require 'test_helper'
+require 'mocha/test_unit'
 require 'dynflow'
 require 'smart_proxy_dynflow/runner'
+require 'smart_proxy_salt'
 require 'smart_proxy_salt/salt_runner'
 
 module Proxy
@@ -43,11 +45,12 @@ module Proxy
 
       def test_generate_command
         saltfile = '/tmp/saltfile'
-        Plugin.expects(:settings).returns(:saltfile => saltfile)
+        Proxy::Salt::Plugin.expects(:settings).returns(:saltfile => saltfile)
         runner = SaltRunner.new({ 'name' => 'a-host', 'script' => 'ls -la /' },
                                 :suspended_action => nil)
         File.expects(:file?).with(saltfile).returns(true)
-        expected = %W[sudo salt --show-jid --saltfile=#{saltfile} a-host state.template_str] << 'ls -la /'
+        Proxy::Salt.expects(:resolve_minion_id).with('a-host').returns('A-Host')
+        expected = %W[sudo salt --show-jid --saltfile=#{saltfile} A-Host state.template_str] << 'ls -la /'
         assert_equal expected, runner.send(:generate_command)
       end
     end

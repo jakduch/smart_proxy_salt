@@ -12,6 +12,10 @@ require 'smart_proxy_salt'
 class SaltApiFeaturesTest < Test::Unit::TestCase
   include Rack::Test::Methods
 
+  def default_host
+    'localhost'
+  end
+
   def app
     Proxy::PluginInitializer.new(Proxy::Plugins.instance).initialize_plugins
     Proxy::RootV2Api.new
